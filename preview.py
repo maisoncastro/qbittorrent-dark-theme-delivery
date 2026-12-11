@@ -44,27 +44,31 @@ def ic(n):
     return QIcon(pixmap)
 
 class ProgressDelegate(QStyledItemDelegate):
+    """Mirrors qBittorrent's ProgressBarPainter: dummy QProgressBar with a Fusion proxy style (Windows path)."""
     def __init__(self, parent):
         super().__init__(parent)
         self.bar = QProgressBar()
-        self.bar.setStyleSheet("")  # inherits app stylesheet, like qBittorrent's dummy bar
+        self.proxy = QProxyStyle("Fusion")
+        self.bar.setStyle(self.proxy)
     def paint(self, p, opt, idx):
         if idx.column() != 2:
             return super().paint(p, opt, idx)
-        QStyledItemDelegate.paint(self, p, opt, idx.siblingAtColumn(99)) if False else None
         if opt.state & QStyle.State_Selected:
-            p.fillRect(opt.rect, opt.palette.highlight())
+            p.fillRect(opt.rect, QColor(cfg.get("_sel", "#33381F")))
         o = QStyleOptionProgressBar()
-        o.rect = opt.rect.adjusted(3, 3, -3, -3)
-        o.minimum, o.maximum = 0, 1000
-        v = int(idx.data(Qt.UserRole))
-        o.progress = v
-        o.text = f"{v/10:.1f}%"
+        o.initFrom(self.bar)
+        o.rect = opt.rect.adjusted(0, 1, 0, -1)
+        o.minimum, o.maximum = 0, 100
+        v = int(idx.data(Qt.UserRole)) / 10
+        o.progress = int(v)
+        o.text = f"{v:.1f}%" if v < 100 else "100%"
         o.textVisible = True
-        o.textAlignment = Qt.AlignCenter
-        o.state = QStyle.State_Enabled | QStyle.State_Horizontal
+        o.state = opt.state | QStyle.State_Horizontal
         o.palette.setColor(QPalette.Highlight, QColor(cfg["ProgressBar"]))
-        self.bar.style().drawControl(QStyle.CE_ProgressBar, o, p, self.bar)
+        p.save(); self.bar.style().drawControl(QStyle.CE_ProgressBar, o, p, self.bar); p.restore()
+
+class PropertiesWidget(QWidget):
+    pass
 
 class PiecesBar(QWidget):
     def __init__(self):
@@ -85,7 +89,7 @@ def main_window():
     mb = w.menuBar()
     for t in ["&File", "&Edit", "&View", "&Tools", "&Help"]:
         mb.addMenu(t)
-    tb = QToolBar(); tb.setIconSize(QSize(22, 22)); tb.setMovable(False); w.addToolBar(tb)
+    tb = QToolBar(); tb.setIconSize(QSize(24, 24)); tb.setMovable(False); w.addToolBar(tb)
     for n in [("insert-link", "Add magnet"), ("list-add", "Add torrent"), ("list-remove", "Remove"), None,
                  ("torrent-start", "Start"), ("torrent-stop", "Stop"), None,
                  ("go-top", ""), ("go-up", ""), ("go-down", ""), ("go-bottom", ""), None, ("configure", "Options")]:
@@ -96,6 +100,10 @@ def main_window():
     tb.addWidget(sp)
     le = QLineEdit(); le.setPlaceholderText("Filter torrent names..."); le.addAction(ic("edit-find"), QLineEdit.LeadingPosition)
     tb.addWidget(le)
+    tb.addWidget(QLabel("Filter by:"))
+    cbx = QComboBox(); cbx.addItems(["Name", "Hash", "Save path"]); tb.addWidget(cbx)
+    lk = QToolButton(); lk.setIcon(ic("object-locked")); lk.setPopupMode(QToolButton.MenuButtonPopup)
+    lm = QMenu(lk); lm.addAction("Set lock password..."); lk.setMenu(lm); tb.addWidget(lk)
 
     tabs = QTabWidget(); tabs.setDocumentMode(False)
     w.setCentralWidget(tabs)
@@ -144,7 +152,7 @@ def main_window():
     tv.setCurrentItem(tv.topLevelItem(0)); tv.setFocus()
     vs.addWidget(tv)
 
-    props = QWidget(); pl = QVBoxLayout(props); pl.setContentsMargins(0, 8, 0, 0)
+    props = PropertiesWidget(); pl = QVBoxLayout(props); pl.setContentsMargins(0, 8, 0, 0)
     bar = QHBoxLayout(); bar.setSpacing(8)
     for i, (n, t) in enumerate([("help-about", "General"), ("trackers", "Trackers"), ("peers", "Peers"),
                                 ("network-server", "HTTP Sources"), ("directory", "Content"), ("speedometer", "Speed")]):

@@ -1,10 +1,10 @@
-# Neo-Swiss Delivery qBittorrent Theme
+# qBittorrent Dark Theme · Delivery Dark
 
-![Delivery Dark. Swiss typography, chartreuse asterisk and a segmented transfer bar on graphite.](docs/delivery-dark.png)
+![Delivery Dark. Helvetica Neue typography and a thin black asterisk on a square chartreuse tile.](docs/delivery-dark.png)
 
-**Delivery Dark** brings The Delivery Agency’s Neo-Swiss palette to the qBittorrent desktop app. Graphite surfaces, hairline rules, and chartreuse accents give active transfers a clear place in the grid.
+**Delivery Dark** is a compact Neo-Swiss dark theme for the qBittorrent Qt desktop client. Graphite surfaces, a monospaced transfer list, and chartreuse progress lines make active transfers easy to spot.
 
-[**Download delivery-dark.qbtheme**](https://github.com/maisoncastro/Neo-Swiss-Delivery-qBittorrent-theme/releases/latest/download/delivery-dark.qbtheme) · [Installation](#installation) · [Build from source](#build-from-source)
+[**Download delivery-dark.qbtheme**](https://github.com/maisoncastro/qbittorrent-dark-theme-delivery/releases/latest/download/delivery-dark.qbtheme) · [Installation](#installation) · [Build from source](#build-from-source)
 
 ![Delivery Dark transfer view with status tiles, a chartreuse selection underline, a progress bar and sample transfers.](docs/transfers.png)
 
@@ -12,7 +12,7 @@
 
 ## Installation
 
-1. Download [**delivery-dark.qbtheme**](https://github.com/maisoncastro/Neo-Swiss-Delivery-qBittorrent-theme/releases/latest/download/delivery-dark.qbtheme) and save it where you keep your themes.
+1. Download [**delivery-dark.qbtheme**](https://github.com/maisoncastro/qbittorrent-dark-theme-delivery/releases/latest/download/delivery-dark.qbtheme) and save it where you keep your themes.
 2. Open **Tools → Options → Behavior → Interface** in qBittorrent. Enable **Use custom UI Theme** and select the file.
 3. Exit and reopen qBittorrent.
 
@@ -27,7 +27,7 @@ Tested with **qBittorrent 5.3.1 on Windows 11**. The theme uses the same dark pa
 | `#F7F7F5` Paper | Primary text |
 | `#D6FA52` Chartreuse | Focus, active states, and selected tabs |
 
-Square status tiles distinguish active, idle, and errored transfers. The font stack favors **Hanken Grotesk** for the interface and **Fragment Mono** for numeric detail, with local fallbacks.
+Square status tiles distinguish active, idle, and errored transfers. The desktop interface uses **Fragment Mono** with local monospaced fallbacks. The poster is set in **Helvetica Neue**.
 
 <details>
 <summary><strong>Options preview</strong></summary>
